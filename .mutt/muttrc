@@ -15,6 +15,8 @@ set pgp_list_pubring_command="gpg --no-verbose --batch --with-colons --list-keys
 set pgp_list_secring_command="gpg --no-verbose --batch --with-colons --list-secret-keys %r" 
 set pgp_sign_as=0x38AF8E32
 
+set my_gpg_id="${pgp_sign_as}"
+
 source "gpg -d ~/.mutt/secrets.gpg |"
 
 # These are the same colors Debian has in /etc/Muttrc.d/colors.rc.
@@ -104,13 +106,32 @@ mailboxes +.Saved +.Sent +.Drafts
 
 # Gmail...
 account-hook imaps://imap.gmail.com \
-   set imap_user=a.l.sveikauskas@gmail.com imap_pass=$my_gmail_password
+   set imap_user=a.l.sveikauskas@gmail.com imap_pass=$my_gmail_password \
+       imap_authenticators="plain:login"
 folder-hook imaps://imap.gmail.com \
    set from=a.l.sveikauskas@gmail.com \
        folder=imaps://imap.gmail.com/ \
+       smtp_authenticators="plain:login" \
        smtp_url=smtps://a.l.sveikauskas@gmail.com:$my_gmail_password@smtp.gmail.com:465
 set folder=imaps://imap.gmail.com/
 mailboxes =INBOX 
+
+# Hotmail...
+account-hook imaps://outlook.office365.com \
+   set  \
+       imap_user=asveik@live.com \
+       ssl_starttls=yes \
+       ssl_force_tls=yes \
+       imap_authenticators="xoauth2" \
+       imap_oauth_refresh_command="env\\ GPG_IDENTITY=${my_gpg_id}\\ CLIENT_ID=9e5f94bc-e8a4-4e73-b8be-63364c29d753\\ ~/.mutt/mutt_oauth2.py\\ ~/.mutt/hotmail.token"
+folder-hook imaps://outlook.office365.com \
+   set folder=imaps://outlook.office365.com \
+       smtp_authenticators="xoauth2" \
+       smtp_oauth_refresh_command="env\\ GPG_IDENTITY=${my_gpg_id}\\ CLIENT_ID=9e5f94bc-e8a4-4e73-b8be-63364c29d753\\ ~/.mutt/mutt_oauth2.py\\ ~/.mutt/hotmail.token" \
+       smtp_url=smtp://asveik@live.com@smtp-mail.outlook.com:587 \
+       from=asveik@live.com
+set folder=imaps://asveik@live.com@outlook.office365.com
+mailboxes =
 
 # Don't open any folder by default.
 unset folder
